@@ -3,9 +3,6 @@
     "build": {
         "dockerfile": "Dockerfile"
     },
-    "runArgs": [
-        "--userns=keep-id"
-    ],
     "customizations": {
         "vscode": {
             "settings": {
