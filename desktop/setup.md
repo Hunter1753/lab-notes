@@ -180,36 +180,18 @@ hydrapaper -r
 
 enable with `systemctl --user enable random_wallpaper.timer`
 
-## rootless docker
-- only works some of the time for other stuff
-- works well with ipex-llm
-  ```bash
-  #!/bin/zsh
-  docker run -d \
-      --net=bridge \
-      --device=/dev/dri \
-      -p 11434:11434 \
-      -v ./models:/root/.ollama/models \
-      -e PATH=/llm/ollama:$PATH \
-      -e OLLAMA_HOST=0.0.0.0 \
-      -e no_proxy=localhost,127.0.0.1 \
-      -e ZES_ENABLE_SYSMAN=1 \
-      -e OLLAMA_INTEL_GPU=true \
-      -e ONEAPI_DEVICE_SELECTOR=level_zero:0 \
-      -e DEVICE=Arc \
-      --shm-size="16g" \
-      --memory="20G" \
-      --name=ipex-llm \
-      intelanalytics/ipex-llm-inference-cpp-xpu:oneapi_2024.2 \
-      bash -c "cd /llm/scripts/ && source ipex-llm-init --gpu --device Arc && bash start-ollama.sh && tail -f /llm/ollama/ollama.log"
-  ```
-
 ## rootless podman
 - works well with devcontainers using vscode
-  - In order to have the files listed as the USER declared in the Dockerfile, add the --userns=keep-id flag in the runArgs. as per https://github.com/microsoft/vscode-remote-release/issues/5296#issuecomment-875379969
+  - In order to have the files listed as the USER declared in the Dockerfile, add a shim script that sets the env var as seen below
 - works well with distrobox for gui applications
-- use for Affinity by Canva via lutris and winetricks [AffinityOnLinux](https://github.com/seapear/AffinityOnLinux)
 - use for other apps to not pollute base system
+
+```sh
+#!/bin/sh
+# Rootless podman with host-UID mapping, for VS Code Dev Containers only
+PODMAN_USERNS=keep-id exec podman "$@"
+```
+place at `~/.local/bin/podman-devcontainer` and point vscode to it as `"dev.containers.dockerPath": "$HOME/.local/bin/podman-devcontainer"`. Also run `chmod +x ~/.local/bin/podman-devcontainer`
 
 ## HardDrives
 
